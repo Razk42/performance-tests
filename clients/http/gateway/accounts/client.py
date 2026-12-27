@@ -1,91 +1,19 @@
-from typing import TypedDict
-
 from httpx import QueryParams, Response
 
 from clients.http.client import HTTPClient
-from clients.http.gateway.cards.client import CardDict
+from clients.http.gateway.accounts.schema import (
+    GetAccountsQuerySchema,
+    GetAccountsResponseSchema,
+    OpenCreditCardAccountRequestSchema,
+    OpenCreditCardAccountResponseSchema,
+    OpenDebitCardAccountRequestSchema,
+    OpenDebitCardAccountResponseSchema,
+    OpenDepositAccountRequestSchema,
+    OpenDepositAccountResponseSchema,
+    OpenSavingsAccountRequestSchema,
+    OpenSavingsAccountResponseSchema
+)
 from clients.http.gateway.client import build_gateway_http_client
-
-
-class AccountDict(TypedDict):
-    """
-    Описание структуры счета.
-    """
-    id: str
-    type: str
-    cards: list[CardDict]
-    status: str
-    balance: float
-
-
-class GetAccountsQueryDict(TypedDict):
-    """
-    Структура данных для получения списка счетов пользователя.
-    """
-    userId: str
-
-
-class GetAccountsResponseDict(TypedDict):
-    """
-    Описание структуры ответа получения списка счетов.
-    """
-    accounts: list[AccountDict]
-
-
-class OpenDepositAccountRequestDict(TypedDict):
-    """
-    Структура данных для открытия депозитного счета.
-    """
-    userId: str
-
-
-class OpenDepositAccountResponseDict(TypedDict):
-    """
-    Описание структуры ответа открытия депозитного счета.
-    """
-    account: AccountDict
-
-
-class OpenSavingsAccountRequestDict(TypedDict):
-    """
-    Структура данных для открытия сберегательного счета.
-    """
-    userId: str
-
-
-class OpenSavingsAccountResponseDict(TypedDict):
-    """
-    Описание структуры ответа открытия сберегательного счета.
-    """
-    account: AccountDict
-
-
-class OpenDebitCardAccountRequestDict(TypedDict):
-    """
-    Структура данных для открытия дебетового счета.
-    """
-    userId: str
-
-
-class OpenDebitCardAccountResponseDict(TypedDict):
-    """
-    Описание структуры ответа открытия дебетового счета.
-    """
-    account: AccountDict
-
-
-class OpenCreditCardAccountRequestDict(TypedDict):
-    """
-    Структура данных для открытия кредитного счета.
-    """
-    userId: str
-
-
-class OpenCreditCardAccountResponseDict(TypedDict):
-    """
-    Описание структуры ответа открытия кредитного счета.
-    """
-    account: AccountDict
 
 
 class AccountsGatewayHTTPClient(HTTPClient):
@@ -93,135 +21,156 @@ class AccountsGatewayHTTPClient(HTTPClient):
     Клиент для взаимодействия с /api/v1/accounts сервиса http-gateway.
     """
 
-    def get_accounts_api(self, query: GetAccountsQueryDict) -> Response:
+    def get_accounts_api(self, query: GetAccountsQuerySchema) -> Response:
         """
         Получение списка счетов пользователя.
 
-        :param query: Словарь с идентификатором пользователя (userId).
+        :param query: Pydantic-модель с идентификатором пользователя (user_id).
         :return: Ответ от сервера (объект httpx.Response).
         """
-        return self.get("/api/v1/accounts", params=QueryParams(**query))
+        return self.get(
+            "/api/v1/accounts",
+            params=QueryParams(**query.model_dump(by_alias=True))
+        )
 
     def open_deposit_account_api(
             self,
-            request: OpenDepositAccountRequestDict
+            request: OpenDepositAccountRequestSchema
     ) -> Response:
         """
         Открытие депозитного счета.
 
-        :param request: Словарь с идентификатором пользователя (userId).
+        :param request: Pydantic-модель с идентификатором пользователя
+            (user_id).
         :return: Ответ от сервера (объект httpx.Response).
         """
-        return self.post("/api/v1/accounts/open-deposit-account", json=request)
+        return self.post(
+            "/api/v1/accounts/open-deposit-account",
+            json=request.model_dump(by_alias=True)
+        )
 
     def open_savings_account_api(
             self,
-            request: OpenSavingsAccountRequestDict
+            request: OpenSavingsAccountRequestSchema
     ) -> Response:
         """
         Открытие сберегательного счета.
 
-        :param request: Словарь с идентификатором пользователя (userId).
+        :param request: Pydantic-модель с идентификатором пользователя
+            (user_id).
         :return: Ответ от сервера (объект httpx.Response).
         """
-        return self.post("/api/v1/accounts/open-savings-account", json=request)
+        return self.post(
+            "/api/v1/accounts/open-savings-account",
+            json=request.model_dump(by_alias=True)
+        )
 
     def open_debit_card_account_api(
             self,
-            request: OpenDebitCardAccountRequestDict
+            request: OpenDebitCardAccountRequestSchema
     ) -> Response:
         """
         Открытие дебетового счета.
 
-        :param request: Словарь с идентификатором пользователя (userId).
+        :param request: Pydantic-модель с идентификатором пользователя
+            (user_id).
         :return: Ответ от сервера (объект httpx.Response).
         """
         return self.post(
             "/api/v1/accounts/open-debit-card-account",
-            json=request
+            json=request.model_dump(by_alias=True)
         )
 
     def open_credit_card_account_api(
             self,
-            request: OpenCreditCardAccountRequestDict
+            request: OpenCreditCardAccountRequestSchema
     ) -> Response:
         """
         Открытие кредитного счета.
 
-        :param request: Словарь с идентификатором пользователя (userId).
+        :param request: Pydantic-модель с идентификатором пользователя
+            (user_id).
         :return: Ответ от сервера (объект httpx.Response).
         """
         return self.post(
             "/api/v1/accounts/open-credit-card-account",
-            json=request
+            json=request.model_dump(by_alias=True)
         )
 
-    def get_accounts(self, user_id: str) -> GetAccountsResponseDict:
+    def get_accounts(self, user_id: str) -> GetAccountsResponseSchema:
         """
-        Получить список счетов пользователя и вернуть JSON-ответ.
+        Получить список счетов пользователя и вернуть модель ответа.
 
         :param user_id: Идентификатор пользователя.
-        :return: Словарь с JSON-ответом сервера.
+        :return: Pydantic-модель с данными ответа.
         """
-        query = GetAccountsQueryDict(userId=user_id)
+        query = GetAccountsQuerySchema(user_id=user_id)
         response = self.get_accounts_api(query)
-        return response.json()
+        return GetAccountsResponseSchema.model_validate_json(response.text)
 
     def open_deposit_account(
             self,
             user_id: str
-    ) -> OpenDepositAccountResponseDict:
+    ) -> OpenDepositAccountResponseSchema:
         """
-        Открыть депозитный счет и вернуть JSON-ответ.
+        Открыть депозитный счет и вернуть модель ответа.
 
         :param user_id: Идентификатор пользователя.
-        :return: Словарь с JSON-ответом сервера.
+        :return: Pydantic-модель с данными ответа.
         """
-        request = OpenDepositAccountRequestDict(userId=user_id)
+        request = OpenDepositAccountRequestSchema(user_id=user_id)
         response = self.open_deposit_account_api(request)
-        return response.json()
+        return OpenDepositAccountResponseSchema.model_validate_json(
+            response.text
+        )
 
     def open_savings_account(
             self,
             user_id: str
-    ) -> OpenSavingsAccountResponseDict:
+    ) -> OpenSavingsAccountResponseSchema:
         """
-        Открыть сберегательный счет и вернуть JSON-ответ.
+        Открыть сберегательный счет и вернуть модель ответа.
 
         :param user_id: Идентификатор пользователя.
-        :return: Словарь с JSON-ответом сервера.
+        :return: Pydantic-модель с данными ответа.
         """
-        request = OpenSavingsAccountRequestDict(userId=user_id)
+        request = OpenSavingsAccountRequestSchema(user_id=user_id)
         response = self.open_savings_account_api(request)
-        return response.json()
+        return OpenSavingsAccountResponseSchema.model_validate_json(
+            response.text
+        )
 
     def open_debit_card_account(
             self,
             user_id: str
-    ) -> OpenDebitCardAccountResponseDict:
+    ) -> OpenDebitCardAccountResponseSchema:
         """
-        Открыть дебетовый счет и вернуть JSON-ответ.
+        Открыть дебетовый счет и вернуть модель ответа.
 
         :param user_id: Идентификатор пользователя.
-        :return: Словарь с JSON-ответом сервера.
+        :return: Pydantic-модель с данными ответа.
         """
-        request = OpenDebitCardAccountRequestDict(userId=user_id)
+        request = OpenDebitCardAccountRequestSchema(user_id=user_id)
         response = self.open_debit_card_account_api(request)
-        return response.json()
+        return OpenDebitCardAccountResponseSchema.model_validate_json(
+            response.text
+        )
 
     def open_credit_card_account(
             self,
             user_id: str
-    ) -> OpenCreditCardAccountResponseDict:
+    ) -> OpenCreditCardAccountResponseSchema:
         """
-        Открыть кредитный счет и вернуть JSON-ответ.
+        Открыть кредитный счет и вернуть модель ответа.
 
         :param user_id: Идентификатор пользователя.
-        :return: Словарь с JSON-ответом сервера.
+        :return: Pydantic-модель с данными ответа.
         """
-        request = OpenCreditCardAccountRequestDict(userId=user_id)
+        request = OpenCreditCardAccountRequestSchema(user_id=user_id)
         response = self.open_credit_card_account_api(request)
-        return response.json()
+        return OpenCreditCardAccountResponseSchema.model_validate_json(
+            response.text
+        )
 
 
 def build_accounts_gateway_http_client() -> AccountsGatewayHTTPClient:
