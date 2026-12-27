@@ -1,5 +1,3 @@
-import time
-
 from httpx import Response
 
 from clients.http.client import HTTPClient
@@ -49,17 +47,11 @@ class UsersGatewayHTTPClient(HTTPClient):
 
     def create_user(self) -> CreateUserResponseSchema:
         """
-        Создать пользователя с готовыми тестовыми данными.
+        Создать пользователя со случайными данными.
 
         :return: Pydantic-модель с данными ответа.
         """
-        request = CreateUserRequestSchema(
-            email=f"user.{time.time()}@example.com",
-            last_name="string",
-            first_name="string",
-            middle_name="string",
-            phone_number="string"
-        )
+        request = CreateUserRequestSchema()
         response = self.create_user_api(request)
         return CreateUserResponseSchema.model_validate_json(response.text)
 

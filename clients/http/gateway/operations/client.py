@@ -22,8 +22,7 @@ from clients.http.gateway.operations.schema import (
     MakeTopUpOperationRequestSchema,
     MakeTopUpOperationResponseSchema,
     MakeTransferOperationRequestSchema,
-    MakeTransferOperationResponseSchema,
-    OperationStatus
+    MakeTransferOperationResponseSchema
 )
 
 
@@ -254,8 +253,6 @@ class OperationsGatewayHTTPClient(HTTPClient):
         :return: Pydantic-модель с данными ответа.
         """
         request = MakeFeeOperationRequestSchema(
-            status=OperationStatus.COMPLETED,
-            amount=55.77,
             card_id=card_id,
             account_id=account_id
         )
@@ -277,8 +274,6 @@ class OperationsGatewayHTTPClient(HTTPClient):
         :return: Pydantic-модель с данными ответа.
         """
         request = MakeTopUpOperationRequestSchema(
-            status=OperationStatus.COMPLETED,
-            amount=1500.11,
             card_id=card_id,
             account_id=account_id
         )
@@ -300,8 +295,6 @@ class OperationsGatewayHTTPClient(HTTPClient):
         :return: Pydantic-модель с данными ответа.
         """
         request = MakeCashbackOperationRequestSchema(
-            status=OperationStatus.COMPLETED,
-            amount=55.77,
             card_id=card_id,
             account_id=account_id
         )
@@ -323,8 +316,6 @@ class OperationsGatewayHTTPClient(HTTPClient):
         :return: Pydantic-модель с данными ответа.
         """
         request = MakeTransferOperationRequestSchema(
-            status=OperationStatus.COMPLETED,
-            amount=55.77,
             card_id=card_id,
             account_id=account_id
         )
@@ -346,9 +337,6 @@ class OperationsGatewayHTTPClient(HTTPClient):
         :return: Pydantic-модель с данными ответа.
         """
         request = MakePurchaseOperationRequestSchema(
-            status=OperationStatus.COMPLETED,
-            amount=55.77,
-            category="taxi",
             card_id=card_id,
             account_id=account_id
         )
@@ -370,8 +358,6 @@ class OperationsGatewayHTTPClient(HTTPClient):
         :return: Pydantic-модель с данными ответа.
         """
         request = MakeBillPaymentOperationRequestSchema(
-            status=OperationStatus.COMPLETED,
-            amount=55.77,
             card_id=card_id,
             account_id=account_id
         )
@@ -393,8 +379,6 @@ class OperationsGatewayHTTPClient(HTTPClient):
         :return: Pydantic-модель с данными ответа.
         """
         request = MakeCashWithdrawalOperationRequestSchema(
-            status=OperationStatus.COMPLETED,
-            amount=55.77,
             card_id=card_id,
             account_id=account_id
         )
