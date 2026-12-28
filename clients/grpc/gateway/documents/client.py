@@ -1,0 +1,94 @@
+from grpc import Channel
+
+from clients.grpc.client import GRPCClient
+from clients.grpc.gateway.client import build_gateway_grpc_client
+from contracts.services.gateway.documents.documents_gateway_service_pb2_grpc import (  # noqa: E501
+    DocumentsGatewayServiceStub,
+)
+from contracts.services.gateway.documents.rpc_get_contract_document_pb2 import (  # noqa: E501
+    GetContractDocumentRequest,
+    GetContractDocumentResponse,
+)
+from contracts.services.gateway.documents.rpc_get_tariff_document_pb2 import (
+    GetTariffDocumentRequest,
+    GetTariffDocumentResponse,
+)
+
+
+class DocumentsGatewayGRPCClient(GRPCClient):
+    """
+    gRPC-клиент для взаимодействия с DocumentsGatewayService.
+    Предоставляет методы для получения документов по счёту.
+    """
+
+    def __init__(self, channel: Channel) -> None:
+        """
+        Инициализирует клиент с указанным gRPC-каналом.
+
+        :param channel: gRPC-канал для подключения к DocumentsGatewayService.
+        """
+        super().__init__(channel)
+
+        self.stub = DocumentsGatewayServiceStub(channel)
+
+    def get_tariff_document_api(
+            self,
+            request: GetTariffDocumentRequest
+    ) -> GetTariffDocumentResponse:
+        """
+        Низкоуровневый вызов метода GetTariffDocument через gRPC.
+
+        :param request: gRPC-запрос с ID счёта.
+        :return: Ответ от сервиса с данными документа тарифа.
+        """
+        return self.stub.GetTariffDocument(request)
+
+    def get_contract_document_api(
+            self,
+            request: GetContractDocumentRequest
+    ) -> GetContractDocumentResponse:
+        """
+        Низкоуровневый вызов метода GetContractDocument через gRPC.
+
+        :param request: gRPC-запрос с ID счёта.
+        :return: Ответ от сервиса с данными документа контракта.
+        """
+        return self.stub.GetContractDocument(request)
+
+    def get_tariff_document(
+            self,
+            account_id: str
+    ) -> GetTariffDocumentResponse:
+        """
+        Получает документ тарифа по счёту.
+
+        :param account_id: Идентификатор счёта.
+        :return: Ответ с данными документа тарифа.
+        """
+        request = GetTariffDocumentRequest(account_id=account_id)
+        return self.get_tariff_document_api(request)
+
+    def get_contract_document(
+            self,
+            account_id: str
+    ) -> GetContractDocumentResponse:
+        """
+        Получает документ контракта по счёту.
+
+        :param account_id: Идентификатор счёта.
+        :return: Ответ с данными документа контракта.
+        """
+        request = GetContractDocumentRequest(account_id=account_id)
+        return self.get_contract_document_api(request)
+
+
+def build_documents_gateway_grpc_client() -> DocumentsGatewayGRPCClient:
+    """
+    Функция создаёт экземпляр DocumentsGatewayGRPCClient
+    с уже настроенным gRPC-каналом.
+
+    :return: Готовый к использованию DocumentsGatewayGRPCClient.
+    """
+    return DocumentsGatewayGRPCClient(
+        channel=build_gateway_grpc_client()
+    )
