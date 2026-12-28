@@ -1,7 +1,11 @@
 from grpc import Channel
+from locust.env import Environment
 
 from clients.grpc.client import GRPCClient
-from clients.grpc.gateway.client import build_gateway_grpc_client
+from clients.grpc.gateway.client import (
+    build_gateway_grpc_client,
+    build_gateway_locust_grpc_client,
+)
 from contracts.services.gateway.documents.documents_gateway_service_pb2_grpc import (  # noqa: E501
     DocumentsGatewayServiceStub,
 )
@@ -91,4 +95,19 @@ def build_documents_gateway_grpc_client() -> DocumentsGatewayGRPCClient:
     """
     return DocumentsGatewayGRPCClient(
         channel=build_gateway_grpc_client()
+    )
+
+
+def build_documents_gateway_locust_grpc_client(
+        environment: Environment
+) -> DocumentsGatewayGRPCClient:
+    """
+    Функция создаёт экземпляр DocumentsGatewayGRPCClient для Locust.
+    Клиент автоматически собирает метрики и передаёт их в Locust.
+
+    :param environment: Объект окружения Locust.
+    :return: DocumentsGatewayGRPCClient с интерцептором для сбора метрик.
+    """
+    return DocumentsGatewayGRPCClient(
+        channel=build_gateway_locust_grpc_client(environment)
     )
