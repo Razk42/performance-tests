@@ -1,7 +1,11 @@
 from httpx import Response
+from locust.env import Environment
 
-from clients.http.client import HTTPClient
-from clients.http.gateway.client import build_gateway_http_client
+from clients.http.client import HTTPClient, HTTPClientExtensions
+from clients.http.gateway.client import (
+    build_gateway_http_client,
+    build_gateway_locust_http_client
+)
 from clients.http.gateway.users.schema import (
     CreateUserRequestSchema,
     CreateUserResponseSchema,
@@ -21,7 +25,10 @@ class UsersGatewayHTTPClient(HTTPClient):
         :param user_id: Идентификатор пользователя.
         :return: Ответ от сервера (объект httpx.Response).
         """
-        return self.get(f"/api/v1/users/{user_id}")
+        return self.get(
+            f"/api/v1/users/{user_id}",
+            extensions=HTTPClientExtensions(route="/api/v1/users/{user_id}")
+        )
 
     def create_user_api(self, request: CreateUserRequestSchema) -> Response:
         """
@@ -64,3 +71,18 @@ def build_users_gateway_http_client() -> UsersGatewayHTTPClient:
     :return: Готовый к использованию UsersGatewayHTTPClient.
     """
     return UsersGatewayHTTPClient(client=build_gateway_http_client())
+
+
+def build_users_gateway_locust_http_client(
+        environment: Environment
+) -> UsersGatewayHTTPClient:
+    """
+    Функция создаёт экземпляр UsersGatewayHTTPClient для Locust.
+    Клиент автоматически собирает метрики и передаёт их в Locust.
+
+    :param environment: Объект окружения Locust.
+    :return: UsersGatewayHTTPClient с хуками для сбора метрик.
+    """
+    return UsersGatewayHTTPClient(
+        client=build_gateway_locust_http_client(environment)
+    )

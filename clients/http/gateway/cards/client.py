@@ -1,4 +1,5 @@
 from httpx import Response
+from locust.env import Environment
 
 from clients.http.client import HTTPClient
 from clients.http.gateway.cards.schema import (
@@ -7,7 +8,10 @@ from clients.http.gateway.cards.schema import (
     IssueVirtualCardRequestSchema,
     IssueVirtualCardResponseSchema
 )
-from clients.http.gateway.client import build_gateway_http_client
+from clients.http.gateway.client import (
+    build_gateway_http_client,
+    build_gateway_locust_http_client
+)
 
 
 class CardsGatewayHTTPClient(HTTPClient):
@@ -100,3 +104,18 @@ def build_cards_gateway_http_client() -> CardsGatewayHTTPClient:
     :return: Готовый к использованию CardsGatewayHTTPClient.
     """
     return CardsGatewayHTTPClient(client=build_gateway_http_client())
+
+
+def build_cards_gateway_locust_http_client(
+        environment: Environment
+) -> CardsGatewayHTTPClient:
+    """
+    Функция создаёт экземпляр CardsGatewayHTTPClient для Locust.
+    Клиент автоматически собирает метрики и передаёт их в Locust.
+
+    :param environment: Объект окружения Locust.
+    :return: CardsGatewayHTTPClient с хуками для сбора метрик.
+    """
+    return CardsGatewayHTTPClient(
+        client=build_gateway_locust_http_client(environment)
+    )
