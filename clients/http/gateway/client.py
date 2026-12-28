@@ -1,6 +1,6 @@
 import logging
 
-from httpx import Client
+from httpx import Client, Limits
 from locust.env import Environment
 
 from clients.http.event_hooks.locust_event_hook import (
@@ -33,6 +33,9 @@ def build_gateway_locust_http_client(environment: Environment) -> Client:
     return Client(
         timeout=100,
         base_url="http://localhost:8003",
+        # Сервер закрывает неактивные соединения через 5 секунд. Закрываем их
+        # раньше, иначе запрос может попасть в уже закрытое соединение
+        limits=Limits(keepalive_expiry=4),
         event_hooks={
             "request": [locust_request_event_hook],
             "response": [locust_response_event_hook(environment)]
