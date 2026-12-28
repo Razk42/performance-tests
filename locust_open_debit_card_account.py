@@ -1,41 +1,51 @@
-from locust import HttpUser, between, task
+from locust import User, between, task
 
-from tools.fakers import fake
+from clients.http.gateway.accounts.client import (
+    AccountsGatewayHTTPClient,
+    build_accounts_gateway_locust_http_client
+)
+from clients.http.gateway.users.client import (
+    UsersGatewayHTTPClient,
+    build_users_gateway_locust_http_client
+)
+from clients.http.gateway.users.schema import CreateUserResponseSchema
 
 
-class OpenDebitCardAccountScenarioUser(HttpUser):
+class OpenDebitCardAccountScenarioUser(User):
     """
     Виртуальный пользователь, который открывает дебетовые счета.
     """
+    # Обязательный для Locust атрибут, сами клиенты его не используют
+    host = "localhost"
     # Пауза между запросами каждого виртуального пользователя (в секундах)
     wait_time = between(1, 3)
 
-    # Идентификатор пользователя, созданного в on_start
-    user_id: str
+    # API-клиенты, которые отправляют метрики в Locust
+    users_gateway_client: UsersGatewayHTTPClient
+    accounts_gateway_client: AccountsGatewayHTTPClient
+
+    # Ответ на создание пользователя
+    create_user_response: CreateUserResponseSchema
 
     def on_start(self) -> None:
         """
-        Создает нового пользователя и сохраняет его идентификатор.
+        Создает API-клиенты и нового пользователя.
         Вызывается один раз при запуске каждого виртуального пользователя.
         """
-        request = {
-            "email": fake.email(),
-            "lastName": fake.last_name(),
-            "firstName": fake.first_name(),
-            "middleName": fake.middle_name(),
-            "phoneNumber": fake.phone_number()
-        }
-        response = self.client.post("/api/v1/users", json=request)
+        self.users_gateway_client = build_users_gateway_locust_http_client(
+            self.environment
+        )
+        self.accounts_gateway_client = (
+            build_accounts_gateway_locust_http_client(self.environment)
+        )
 
-        # Сохраняем user_id, чтобы использовать его в задаче
-        self.user_id = response.json()["user"]["id"]
+        self.create_user_response = self.users_gateway_client.create_user()
 
     @task
     def open_debit_card_account(self) -> None:
         """
         Открывает дебетовый счет для созданного пользователя.
         """
-        self.client.post(
-            "/api/v1/accounts/open-debit-card-account",
-            json={"userId": self.user_id}
+        self.accounts_gateway_client.open_debit_card_account(
+            user_id=self.create_user_response.user.id
         )
