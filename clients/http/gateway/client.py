@@ -7,6 +7,7 @@ from clients.http.event_hooks.locust_event_hook import (
     locust_request_event_hook,
     locust_response_event_hook
 )
+from config import settings
 
 
 def build_gateway_http_client() -> Client:
@@ -16,7 +17,10 @@ def build_gateway_http_client() -> Client:
 
     :return: Готовый к использованию объект httpx.Client.
     """
-    return Client(timeout=100, base_url="http://localhost:8003")
+    return Client(
+        timeout=settings.gateway_http_client.timeout,
+        base_url=settings.gateway_http_client.client_url
+    )
 
 
 def build_gateway_locust_http_client(environment: Environment) -> Client:
@@ -31,11 +35,13 @@ def build_gateway_locust_http_client(environment: Environment) -> Client:
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
     return Client(
-        timeout=100,
-        base_url="http://localhost:8003",
+        timeout=settings.gateway_http_client.timeout,
+        base_url=settings.gateway_http_client.client_url,
         # Сервер закрывает неактивные соединения через 5 секунд. Закрываем их
         # раньше, иначе запрос может попасть в уже закрытое соединение
-        limits=Limits(keepalive_expiry=4),
+        limits=Limits(
+            keepalive_expiry=settings.gateway_http_client.keepalive_expiry
+        ),
         event_hooks={
             "request": [locust_request_event_hook],
             "response": [locust_response_event_hook(environment)]
